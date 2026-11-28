@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Event ROI Calculator — Event Ops Toolkit</title>
+  <meta name="description" content="A simple calculator for event cost per attendee, CPA, conversion rate, and ROI. Example figures are fictional.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #efe8dc;
+      --paper: #fbf7f0;
+      --ink: #1c1712;
+      --ink-soft: #5c534a;
+      --line: #e0d6c8;
+      --accent: #9c3b1e;
+      --good: #2c5e45;
+      --tile: #ffffff;
+      --shadow: 0 18px 50px rgba(28, 23, 18, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Instrument Sans", "Segoe UI", sans-serif;
+      line-height: 1.45;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 36px 24px 48px;
+    }
+
+    .page {
+      max-width: 1080px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin: 0 0 10px;
+    }
+
+    h1 {
+      font-size: 36px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      margin: 0 0 8px;
+    }
+
+    .lede {
+      margin: 0;
+      max-width: 38em;
+      color: var(--ink-soft);
+      font-size: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      flex: 0 0 auto;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+      background: #f3e4d8;
+      border: 1px solid #e8c9b5;
+      border-radius: 999px;
+      padding: 6px 12px;
+      white-space: nowrap;
+    }
+
+    .badge[hidden] { display: none; }
+
+    .shell {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: minmax(280px, 0.92fr) 1.15fr;
+      overflow: hidden;
+    }
+
+    .inputs {
+      padding: 28px 26px 24px;
+      border-right: 1px solid var(--line);
+      background: #f7f1e7;
+    }
+
+    .inputs h2,
+    .results h2 {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin: 0 0 18px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .hint {
+      display: block;
+      font-size: 12px;
+      color: var(--ink-soft);
+      font-weight: 400;
+      margin-top: 2px;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      font: inherit;
+      font-size: 16px;
+      color: var(--ink);
+      background: var(--tile);
+      border: 1px solid #d7cdbf;
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--ink);
+      box-shadow: 0 0 0 3px rgba(28, 23, 18, 0.08);
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    button {
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      background: transparent;
+      border: 1px solid #cbbfae;
+      border-radius: 999px;
+      padding: 8px 14px;
+      cursor: pointer;
+    }
+
+    button:hover { background: #efe6d8; }
+
+    .results {
+      padding: 28px 26px 24px;
+      background: var(--paper);
+    }
+
+    .tiles {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .tile {
+      background: var(--tile);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 16px 14px;
+      min-height: 108px;
+    }
+
+    .tile .label {
+      font-size: 12px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin-bottom: 10px;
+    }
+
+    .tile .value {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 28px;
+      font-weight: 500;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    .tile .sub {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--ink-soft);
+    }
+
+    .tile.emphasis .value { color: var(--good); }
+    .tile.muted .value { color: var(--ink-soft); font-size: 18px; letter-spacing: 0; }
+
+    .secondary {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 24px;
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+
+    .metric-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 14px;
+    }
+
+    .metric-line span:first-child { color: var(--ink-soft); }
+    .metric-line span:last-child {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 13px;
+    }
+
+    footer {
+      margin-top: 22px;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    footer p { margin: 0 0 8px; }
+    footer code {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 12px;
+    }
+
+    @media (max-width: 800px) {
+      body { padding: 24px 16px 36px; }
+      h1 { font-size: 30px; }
+      header { flex-direction: column; align-items: flex-start; }
+      .shell, .field-row, .tiles, .secondary { grid-template-columns: 1fr; }
+      .inputs { border-right: 0; border-bottom: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header>
+      <div>
+        <p class="eyebrow">Event Ops Toolkit</p>
+        <h1>Event ROI Calculator</h1>
+        <p class="lede">A quick check on cost, conversion, and return — before you brief the next event.</p>
+      </div>
+      <div id="example-badge" class="badge">Example figures — replace with your own</div>
+    </header>
+
+    <div class="shell">
+      <form class="inputs" id="calc-form" autocomplete="off">
+        <h2>Inputs</h2>
+        <div class="field-row">
+          <div class="field">
+            <label for="budget">Event budget</label>
+            <input id="budget" name="budget" type="number" min="0" step="any" inputmode="decimal" required value="18000">
+          </div>
+          <div class="field">
+            <label for="currency">Currency</label>
+            <select id="currency" name="currency">
+              <option value="USD" selected>USD</option>
+              <option value="JPY">JPY</option>
+              <option value="EUR">EUR</option>
+              <option value="GBP">GBP</option>
+              <option value="SGD">SGD</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="attendees">Attendees</label>
+          <input id="attendees" name="attendees" type="number" min="0" step="1" inputmode="numeric" required value="80">
+          <span class="hint">People who actually attended, not just RSVPs.</span>
+        </div>
+        <div class="field">
+          <label for="signups">Sign-ups</label>
+          <input id="signups" name="signups" type="number" min="0" step="1" inputmode="numeric" required value="36">
+          <span class="hint">People who signed up and are attributed to this event.</span>
+        </div>
+        <div class="field">
+          <label for="conversions">First-time users / conversions</label>
+          <input id="conversions" name="conversions" type="number" min="0" step="1" inputmode="numeric" required value="20">
+          <span class="hint">New users attributed to the event. Used for CPA.</span>
+        </div>
+        <div class="field">
+          <label for="revenue">Attributed revenue</label>
+          <input id="revenue" name="revenue" type="number" min="0" step="any" inputmode="decimal" placeholder="Leave blank if you don’t have it" value="42000">
+          <span class="hint">Optional. Used only for ROI.</span>
+        </div>
+        <div class="actions">
+          <button type="button" id="reset-example">Reset to example</button>
+          <button type="button" id="clear-form">Clear</button>
+        </div>
+      </form>
+
+      <section class="results" aria-live="polite">
+        <h2>Results</h2>
+        <div class="tiles">
+          <div class="tile">
+            <div class="label">Cost per attendee</div>
+            <div class="value" id="out-cpa-attend">—</div>
+            <div class="sub">Budget ÷ attendees</div>
+          </div>
+          <div class="tile">
+            <div class="label">CPA</div>
+            <div class="value" id="out-cpa">—</div>
+            <div class="sub">Budget ÷ first-time users</div>
+          </div>
+          <div class="tile">
+            <div class="label">Conversion rate</div>
+            <div class="value" id="out-conv">—</div>
+            <div class="sub">First-time users ÷ attendees</div>
+          </div>
+          <div class="tile" id="roi-tile">
+            <div class="label">ROI</div>
+            <div class="value" id="out-roi">—</div>
+            <div class="sub" id="out-roi-sub">(Revenue − budget) ÷ budget</div>
+          </div>
+        </div>
+        <div class="secondary">
+          <div class="metric-line"><span>Sign-up rate</span><span id="out-signup-rate">—</span></div>
+          <div class="metric-line"><span>Cost per sign-up</span><span id="out-cps">—</span></div>
+        </div>
+      </section>
+    </div>
+
+    <footer>
+      <p>The example figures are fictional and are here so you can see how the calculator reads. Replace them with your own numbers.</p>
+      <p>Formulas: cost per attendee = <code>budget ÷ attendees</code>. Cost per sign-up = <code>budget ÷ sign-ups</code>. CPA = <code>budget ÷ first-time users</code>. Sign-up rate = <code>sign-ups ÷ attendees</code>. Conversion rate = <code>first-time users ÷ attendees</code>. ROI = <code>(revenue − budget) ÷ budget</code>, only when revenue is provided.</p>
+    </footer>
+  </div>
+
+  <script>
+    const EXAMPLE = {
+      budget: "18000",
+      currency: "USD",
+      attendees: "80",
+      signups: "36",
+      conversions: "20",
+      revenue: "42000"
+    };
+
+    const fields = ["budget", "currency", "attendees", "signups", "conversions", "revenue"];
+    const form = document.getElementById("calc-form");
+    const badge = document.getElementById("example-badge");
+
+    function num(id) {
+      const raw = document.getElementById(id).value;
+      if (raw === "" || raw === null) return null;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : null;
+    }
+
+    function money(value, currency) {
+      if (value === null || !Number.isFinite(value)) return "—";
+      const zeroDecimal = currency === "JPY";
+      return new Intl.NumberFormat(undefined, {
+        style: "currency",
+        currency,
+        maximumFractionDigits: zeroDecimal ? 0 : 2,
+        minimumFractionDigits: zeroDecimal ? 0 : (Number.isInteger(value) ? 0 : 2)
+      }).format(value);
+    }
+
+    function pct(value) {
+      if (value === null || !Number.isFinite(value)) return "—";
+      const digits = Math.abs(value * 100) >= 10 ? 0 : 1;
+      return (value * 100).toFixed(digits) + "%";
+    }
+
+    function ratio(n, d) {
+      if (n === null || d === null || d === 0) return null;
+      return n / d;
+    }
+
+    function isExample() {
+      return fields.every((id) => String(document.getElementById(id).value) === String(EXAMPLE[id]));
+    }
+
+    function setText(id, text) {
+      document.getElementById(id).textContent = text;
+    }
+
+    function calculate() {
+      const currency = document.getElementById("currency").value;
+      const budget = num("budget");
+      const attendees = num("attendees");
+      const signups = num("signups");
+      const conversions = num("conversions");
+      const revenueRaw = document.getElementById("revenue").value;
+      const revenue = revenueRaw === "" ? null : num("revenue");
+
+      setText("out-cpa-attend", money(ratio(budget, attendees), currency));
+      setText("out-cpa", money(ratio(budget, conversions), currency));
+      setText("out-conv", pct(ratio(conversions, attendees)));
+      setText("out-signup-rate", pct(ratio(signups, attendees)));
+      setText("out-cps", money(ratio(budget, signups), currency));
+
+      const roiTile = document.getElementById("roi-tile");
+      const roiValue = document.getElementById("out-roi");
+      if (revenue === null) {
+        roiTile.classList.add("muted");
+        roiTile.classList.remove("emphasis");
+        roiValue.textContent = "Add revenue to calculate";
+        document.getElementById("out-roi-sub").textContent = "Optional — leave blank if you do not have it.";
+      } else {
+        const roi = ratio(revenue - budget, budget);
+        roiTile.classList.remove("muted");
+        roiTile.classList.toggle("emphasis", roi !== null && roi >= 0);
+        roiValue.textContent = pct(roi);
+        document.getElementById("out-roi-sub").textContent = "(Revenue − budget) ÷ budget";
+      }
+
+      badge.hidden = !isExample();
+    }
+
+    function fill(data) {
+      fields.forEach((id) => {
+        document.getElementById(id).value = data[id] ?? "";
+      });
+      calculate();
+    }
+
+    form.addEventListener("input", calculate);
+    document.getElementById("reset-example").addEventListener("click", () => fill(EXAMPLE));
+    document.getElementById("clear-form").addEventListener("click", () => {
+      fill({ budget: "", currency: "USD", attendees: "", signups: "", conversions: "", revenue: "" });
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
