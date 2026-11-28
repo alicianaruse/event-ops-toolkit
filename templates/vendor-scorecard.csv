@@ -1,0 +1,7 @@
+row_type,vendor,category,city,quality_score,turnaround_days,turnaround_score,price_usd,price_score,quality_weight,turnaround_weight,price_weight,weighted_score,recommendation,notes
+EXAMPLE,Northshore Audio Co.,Audiovisual,Tokyo,4.5,10,3.5,6800,3.0,0.40,0.30,0.30,3.75,Backup,"Fictional example data. Strong quality; slower and more expensive than the rest of the set."
+EXAMPLE,Lantern Stage Works,Staging and lighting,Tokyo,4.0,6,4.5,5200,3.5,0.40,0.30,0.30,4.00,Shortlist,"Fictional example data. Balanced option; confirm on-site crew size before locking in."
+EXAMPLE,Folio & Form Print,Print and signage,Yokohama,4.8,12,3.0,2100,4.5,0.40,0.30,0.30,4.17,Shortlist,"Fictional example data. Best weighted score, but lead time is tight — brief early."
+EXAMPLE,Harborlight Staffing,Venue staffing,Tokyo,3.8,5,4.8,4400,3.8,0.40,0.30,0.30,4.10,Shortlist,"Fictional example data. Fast to confirm; quality notes are thinner than the specialists."
+EXAMPLE,Cedar Table Catering,Catering,Tokyo,4.2,7,4.0,3600,4.0,0.40,0.30,0.30,4.08,Shortlist,"Fictional example data. Solid across the board; ask for a dietary and service-ratio plan."
+EXAMPLE,Quickframe AV,Audiovisual,Tokyo,3.2,3,5.0,3900,4.8,0.40,0.30,0.30,4.22,Out,"Fictional example data. High score, but marked Out: no on-site lead and insurance not confirmed. A must-have failure overrides the score."

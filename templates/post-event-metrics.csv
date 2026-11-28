@@ -1,0 +1,5 @@
+row_type,event_name,event_date,city,format,budget_usd,attendees,signups,first_time_users,cost_per_attendee_usd,cost_per_signup_usd,cpa_usd,signup_rate,conversion_rate,attributed_revenue_usd,roi_pct,attribution_window_days,notes
+EXAMPLE,Spring Partner Breakfast,2026-03-12,Tokyo,Breakfast briefing,18000,80,36,20,225.00,500.00,900.00,0.45,0.25,42000,133,14,"Fictional example data. Not from a live program."
+EXAMPLE,APAC Product Workshop,2026-05-08,Singapore,Workshop,32000,120,48,30,266.67,666.67,1066.67,0.40,0.25,72000,125,14,"Fictional example data. Not from a live program."
+EXAMPLE,Summer Community Meetup,2026-07-22,Seoul,Meetup,12000,200,60,24,60.00,200.00,500.00,0.30,0.12,15000,25,14,"Fictional example data. Not from a live program."
+EXAMPLE,Autumn Executive Roundtable,2026-10-16,Tokyo,Roundtable,24000,24,18,10,1000.00,1333.33,2400.00,0.75,0.42,,14,"Fictional example data. Not from a live program. Revenue not recorded — ROI left blank."
